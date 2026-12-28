@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spanish verb practice</title>
+<meta name="claude:search" content="Interactive Spanish verb trainer. Type the missing verb to complete a sentence, with step-by-step hints and English translations, choose the right tense, drill conjugations, and review past mistakes. Rounds of ten questions across fifteen tenses and moods, with progress per tense. Cobalt blue and yellow, tile-inspired look; a cloze or fill-in-the-blank quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1530);--ink:light-dark(#14204a,#eef1fb);--mute:light-dark(#4d5878,#aeb8d8);--line:light-dark(#c9d0e4,#33406e);--field:light-dark(#1d3fa6,#142a75);--card:light-dark(#ffffff,#0f1a3d);--sun:#ffc928;--good:light-dark(#0b6b4b,#6fdcae);--bad:light-dark(#b3261e,#ff9d94);--act:light-dark(#1d3fa6,#a9bdff);--soft:light-dark(#eef2ff,#1b2958)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans","Trebuchet MS",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--line);border-radius:8px;background:none;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,p{margin:0}h2{font-size:26px;line-height:1.15;font-weight:800}
+.w{max-width:1040px;margin:auto;padding-inline:max(4vw,16px)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--field);color:#fff;padding-block:24px 40px}
+header h1{font-size:clamp(30px,5vw,42px);line-height:1.05;font-weight:800}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 20px}
+nav button{border-color:#ffffff66;color:#fff}
+nav button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#14204a}
+#card{background:var(--card);color:var(--ink);border-radius:14px;padding:clamp(18px,3.5vw,36px)}
+.top{display:flex;justify-content:space-between;gap:12px;color:var(--mute);font-size:16px}
+#dots{display:flex;gap:5px;align-items:center}
+#dots i{width:12px;height:12px;border-radius:3px;border:1.5px solid var(--mute)}
+#dots .ok{background:var(--good);border-color:var(--good)}#dots .help{background:var(--sun);border-color:var(--sun)}#dots .no{background:var(--bad);border-color:var(--bad)}#dots .now{outline:2px solid var(--act);outline-offset:1px}
+#ask{font-size:clamp(24px,4vw,34px);line-height:1.6;font-weight:500;margin:18px 0 6px}
+#ask input{width:min(8.5em,100%);height:1.5em;padding:0 .3em;border:0;border-bottom:3px solid var(--act);border-radius:6px 6px 0 0;background:var(--soft);font-weight:700}
+#ask b{color:var(--act);font-weight:800}#ask b.no{color:var(--bad)}
+#cue{color:var(--mute);font-size:18px}#cue strong{color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#keys button{min-width:44px;padding:4px 8px;font-size:20px;font-weight:500}
+.main{background:var(--field);border-color:var(--field);color:#fff}
+#opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin-top:18px}
+#opts button{font-size:20px;text-align:left;min-height:54px}
+#opts .ok{border-color:var(--good);color:var(--good);opacity:1}#opts .no{border-color:var(--bad);color:var(--bad);opacity:1}
+#hints{margin:14px 0 0;padding:0;list-style:none}
+#hints li{padding:8px 12px;background:var(--soft);border-radius:8px;margin-top:6px}
+#fb{margin-top:16px;min-height:1.5em}#fb .h{font-size:21px;font-weight:800}.g{color:var(--good)}.r{color:var(--bad)}
+#fb .en{font-size:20px}
+#end li{padding:10px 0;border-top:1px solid var(--line)}#end ul{list-style:none;padding:0;margin:16px 0 0}#end li span{display:block;color:var(--mute)}
+</style>
+<header><div class="w">
+<h1>Spanish verb practice</h1>
+<nav aria-label="Practice type">
+<button data-m="fill">Complete the sentence</button><button data-m="pick">Choose the tense</button><button data-m="drill">Conjugate</button><button data-m="miss">My mistakes <span id="mc"></span></button>
+</nav>
+<main id="card">
+<div id="play">
+<div class="top"><span id="count"></span><span id="dots" aria-hidden="true"></span></div>
+<p id="ask" lang="es"></p>
+<p id="cue"></p>
+<div id="opts"></div>
+<div class="row" id="keys" aria-label="Accented letters"></div>
+<ul id="hints" aria-live="polite"></ul>
+<div id="fb" aria-live="polite"></div>
+<div class="row">
+<button class="main" id="go">Check</button><button id="hint">Hint</button><button id="show">Show answer</button><button id="say" hidden>Listen</button>
+</div>
+</div>
+<div id="end" hidden></div>
+</main>
+</div></header>
+
+<style>
+section{padding-block:36px}
+section+section{border-top:1px solid var(--line)}
+section p{color:var(--mute);margin-top:4px}
+#sets button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:#14204a}
+#chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:4px 28px;margin-top:18px}
+#chips label{display:grid;grid-template-columns:24px 1fr 92px;gap:10px;align-items:center;min-height:52px;cursor:pointer;border-bottom:1px solid var(--line)}
+#chips input{width:20px;height:20px;accent-color:var(--field)}
+#chips small{display:block;font-size:15px;color:var(--mute);line-height:1.2}
+#chips strong{line-height:1.2;display:block}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--sun)}
+.pc{font-size:14px;color:var(--mute);line-height:1.3}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:14px;cursor:pointer}.tog input{width:20px;height:20px;accent-color:var(--field)}
+</style>
+<section><div class="w">
+<h2>What to practise</h2>
+<p>Bars show how often you were right first time, without a hint.</p>
+<div class="row" id="sets"></div>
+<div id="chips"></div>
+<label class="tog"><input type="checkbox" id="tense"> Always show me which tense to use</label>
+<div class="row"><button id="wipe">Reset my progress</button></div>
+</div></section>
+
+<script>
+{
+/* ---------- conjugation ---------- */
+const T={pres:['Present','I speak','facts and habits now'],pret:['Preterite','I spoke','a finished action at a definite time'],imp:['Imperfect','I was speaking / used to speak','past habits, descriptions and background'],perf:['Present perfect','I have spoken','a past action still linked to now'],fut:['Future','I will speak','predictions and promises'],cmd:['Command','Speak!','telling someone to do it'],ncmd:['Negative command','Don’t speak!','telling someone not to: use the subjunctive forms'],cond:['Conditional','I would speak','what would happen, polite requests'],subj:['Present subjunctive','that I speak','after wishes, doubts, needs, and “when” in the future'],isubj:['Imperfect subjunctive','that I spoke','after a past wish, or “if” for unreal situations'],plup:['Past perfect','I had spoken','the earlier of two past actions'],futperf:['Future perfect','I will have spoken','finished before a point in the future'],condperf:['Conditional perfect','I would have spoken','what would have happened'],psubj:['Present perfect subjunctive','that I have spoken','a subjunctive trigger plus a completed action'],ppsubj:['Past perfect subjunctive','that I had spoken','“if” for a past that did not happen']};
+const P=['yo','tú','él / ella','nosotros','vosotros','ellos / ellas'],PC=['','tú','usted','nosotros','vosotros','ustedes'];
+// v: meaning, b boot stem, y yo form, p strong preterite stem, P full preterite, s third-person -ir stem, f future stem, pp participle, c tú command, S subjunctive, R present, I imperfect
+const V={hablar:{v:'speak'},comer:{v:'eat'},vivir:{v:'live'},estudiar:{v:'study'},terminar:{v:'finish'},trabajar:{v:'work'},beber:{v:'drink'},escribir:{v:'write',pp:'escrito'},llegar:{v:'arrive'},buscar:{v:'look for'},
+cerrar:{v:'close',b:'cierr'},pensar:{v:'think',b:'piens'},empezar:{v:'start',b:'empiez'},entender:{v:'understand',b:'entiend'},volver:{v:'return',b:'vuelv',pp:'vuelto'},jugar:{v:'play',b:'jueg'},dormir:{v:'sleep',b:'duerm',s:'durm'},pedir:{v:'ask for, order',b:'pid',s:'pid'},servir:{v:'serve',b:'sirv',s:'sirv'},conocer:{v:'know (people, places)',y:'conozco'},
+ser:{v:'be (what)',R:'soy eres es somos sois son',P:'fui fuiste fue fuimos fuisteis fueron',I:'era eras era éramos erais eran',S:'sea seas sea seamos seáis sean',c:'sé'},
+estar:{v:'be (how, where)',R:'estoy estás está estamos estáis están',p:'estuv',S:'esté estés esté estemos estéis estén'},
+ir:{v:'go',R:'voy vas va vamos vais van',P:'fui fuiste fue fuimos fuisteis fueron',I:'iba ibas iba íbamos ibais iban',S:'vaya vayas vaya vayamos vayáis vayan',c:'ve'},
+haber:{v:'have (helper)',R:'he has ha hemos habéis han',p:'hub',f:'habr',S:'haya hayas haya hayamos hayáis hayan'},
+tener:{v:'have',b:'tien',y:'tengo',p:'tuv',f:'tendr',c:'ten'},hacer:{v:'do, make',y:'hago',p:'hic',f:'har',pp:'hecho',c:'haz'},decir:{v:'say, tell',b:'dic',y:'digo',p:'dij',f:'dir',pp:'dicho',c:'di'},
+poder:{v:'be able to, can',b:'pued',p:'pud',f:'podr'},poner:{v:'put',y:'pongo',p:'pus',f:'pondr',pp:'puesto',c:'pon'},venir:{v:'come',b:'vien',y:'vengo',p:'vin',f:'vendr',c:'ven'},
+querer:{v:'want',b:'quier',p:'quis',f:'querr'},saber:{v:'know (facts, how to)',y:'sé',p:'sup',f:'sabr',S:'sepa sepas sepa sepamos sepáis sepan'},salir:{v:'go out, leave',y:'salgo',f:'saldr',c:'sal'},
+traer:{v:'bring',y:'traigo',p:'traj',pp:'traído'},ver:{v:'see, watch',R:'veo ves ve vemos veis ven',P:'vi viste vio vimos visteis vieron',I:'veía veías veía veíamos veíais veían',S:'vea veas vea veamos veáis vean',pp:'visto'},
+dar:{v:'give',R:'doy das da damos dais dan',P:'di diste dio dimos disteis dieron',S:'dé des dé demos deis den'}};
+const E={ar:{pres:'o as a amos áis an',pret:'é aste ó amos asteis aron',imp:'aba abas aba ábamos abais aban',subj:'e es e emos éis en'},er:{pres:'o es e emos éis en',pret:'í iste ió imos isteis ieron',imp:'ía ías ía íamos íais ían',subj:'a as a amos áis an'}};
+E.ir={...E.er,pres:'o es e imos ís en'};
+const AUX={perf:'pres',plup:'imp',futperf:'fut',condperf:'cond',psubj:'subj',ppsubj:'isubj'};
+const boot=n=>n!==3&&n!==4;
+const soft=(st,k)=>k!=='ar'?st:st.replace(/c$/,'qu').replace(/g$/,'gu').replace(/z$/,'c');
+function conj(verb,t,n){
+  const d=V[verb],k=verb.slice(-2),st=verb.slice(0,-2),e=x=>E[k][x].split(' ')[n];
+  if(AUX[t])return conj('haber',AUX[t],n)+' '+(d.pp||st+(k==='ar'?'ado':'ido'));
+  if(t==='pres')return d.R?d.R.split(' ')[n]:n===0&&d.y?d.y:(d.b&&boot(n)?d.b:st)+e('pres');
+  if(t==='pret'){
+    if(d.P)return d.P.split(' ')[n];
+    if(d.p)return n===2&&d.p==='hic'?'hizo':d.p+(d.p.endsWith('j')&&n===5?'eron':'e iste o imos isteis ieron'.split(' ')[n]);
+    return (n===0?soft(st,k):d.s&&(n===2||n===5)?d.s:st)+e('pret');}
+  if(t==='imp')return d.I?d.I.split(' ')[n]:st+e('imp');
+  if(t==='fut')return (d.f||verb)+'é ás á emos éis án'.split(' ')[n];
+  if(t==='cond')return (d.f||verb)+'ía ías ía íamos íais ían'.split(' ')[n];
+  if(t==='subj'){
+    if(d.S)return d.S.split(' ')[n];
+    const b=d.y?d.y.slice(0,-1):boot(n)?d.b||st:d.s||st;return soft(b,k)+e('subj');}
+  if(t==='isubj'){const b=conj(verb,'pret',5).slice(0,-3);return n===3?b.slice(0,-1)+(b.endsWith('a')?'á':'é')+'ramos':b+['ra','ras','ra','','rais','ran'][n];}
+  if(t==='cmd')return n===1?d.c||conj(verb,'pres',2):n===4?verb.slice(0,-1)+'d':conj(verb,'subj',n);
+  if(t==='ncmd')return conj(verb,'subj',n);
+}
+/* ---------- sentences: verb, tense, person, Spanish, English, clue, other tenses also right ---------- */
+const D=[
+['hablar','pres',0,'Ahora ___ español con mis amigos todos los días.','Now I speak Spanish with my friends every day.','ahora, todos los días'],
+['comer','pres',3,'En casa siempre ___ a las dos. ¿Vienes hoy?','At home we always eat at two. Are you coming today?','siempre, hoy'],
+['vivir','pres',5,'Mis abuelos ___ ahora en Sevilla.','My grandparents live in Seville now.','ahora'],
+['ser','pres',0,'___ estudiante y tengo veinte años.','I am a student and I am twenty.','tengo is in the present too'],
+['estar','pres',2,'Ahora mismo Ana ___ en la biblioteca.','Ana is in the library right now.','ahora mismo'],
+['tener','pres',0,'___ mucha hambre. ¿Comemos ya?','I’m very hungry. Shall we eat now?','the question is about right now'],
+['ir','pres',3,'Todos los viernes ___ al cine. ¿Te apuntas?','We go to the cinema every Friday. Do you want to join?','an ongoing habit'],
+['querer','pres',1,'¿Por qué siempre ___ tener razón? Es agotador.','Why do you always want to be right? It’s exhausting.','es is in the present'],
+['dormir','pres',5,'En general, los gatos ___ unas quince horas al día.','In general, cats sleep about fifteen hours a day.','en general: a fact'],
+['jugar','pres',2,'Este año mi hermano ___ al fútbol cada domingo.','This year my brother plays football every Sunday.','este año, cada domingo'],
+['salir','pres',0,'Normalmente ___ del trabajo a las seis, y hoy también.','I normally leave work at six, and today too.','normalmente, hoy'],
+['conocer','pres',0,'No ___ a nadie en esta fiesta. ¿Me presentas?','I don’t know anyone at this party. Will you introduce me?','the party is happening now'],
+['pedir','pres',1,'Siempre ___ lo mismo en este bar. ¡Prueba algo nuevo!','You always order the same thing in this bar. Try something new!','siempre: a current habit'],
+['hacer','pres',4,'¿Qué ___ aquí vosotros? ¡Qué sorpresa!','What are you all doing here? What a surprise!','happening now'],
+['hablar','pret',0,'Ayer ___ con mi madre por teléfono.','Yesterday I spoke to my mother on the phone.','ayer'],
+['comer','pret',3,'Anoche ___ paella en casa de Luis.','Last night we ate paella at Luis’s house.','anoche'],
+['vivir','pret',5,'Mis padres ___ dos años en México y luego volvieron.','My parents lived in Mexico for two years and then came back.','dos años: a closed period'],
+['ir','pret',0,'La semana pasada ___ a Madrid en tren.','Last week I went to Madrid by train.','la semana pasada'],
+['hacer','pret',2,'El sábado pasado Marta ___ una tarta.','Last Saturday Marta made a cake.','el sábado pasado'],
+['decir','pret',5,'Ayer por fin me ___ la verdad.','Yesterday they finally told me the truth.','ayer, por fin'],
+['tener','pret',0,'El lunes pasado ___ que trabajar hasta tarde.','Last Monday I had to work late.','el lunes pasado'],
+['venir','pret',2,'Mi primo ___ a verme el domingo pasado.','My cousin came to see me last Sunday.','el domingo pasado'],
+['dar','pret',1,'¿Por qué no me ___ tu número anoche?','Why didn’t you give me your number last night?','anoche'],
+['dormir','pret',2,'El bebé ___ ocho horas anoche.','The baby slept for eight hours last night.','ocho horas anoche'],
+['llegar','pret',0,'El martes pasado ___ tarde a clase.','Last Tuesday I arrived late to class.','el martes pasado'],
+['ver','pret',3,'El año pasado ___ esa película tres veces.','Last year we watched that film three times.','tres veces: counted, finished actions'],
+['poner','pret',2,'De repente, alguien ___ música muy alta.','Suddenly, someone put on very loud music.','de repente'],
+['hablar','imp',5,'Cuando era niño, mis abuelos me ___ en gallego.','When I was a child, my grandparents used to speak to me in Galician.','cuando era niño'],
+['comer','imp',3,'De pequeños, siempre ___ en casa de la abuela.','When we were little, we always ate at Grandma’s house.','de pequeños, siempre'],
+['vivir','imp',0,'Antes ___ en un pueblo, pero ahora vivo en la ciudad.','I used to live in a village, but now I live in the city.','antes … pero ahora'],
+['ser','imp',2,'Cuando mi padre ___ joven, tocaba la guitarra.','When my father was young, he used to play the guitar.','age and description in the past'],
+['ir','imp',3,'De niños, ___ a la playa todos los veranos.','As children, we used to go to the beach every summer.','todos los veranos'],
+['ver','imp',0,'De pequeña, ___ dibujos animados cada sábado.','When I was little, I used to watch cartoons every Saturday.','de pequeña, cada sábado'],
+['tener','imp',2,'El perro ___ solo dos meses cuando lo adoptamos.','The dog was only two months old when we adopted him.','age in the past'],
+['estar','imp',0,'___ en la ducha cuando sonó el teléfono.','I was in the shower when the phone rang.','background to sonó'],
+['dormir','imp',1,'Mientras tú ___, yo preparé el desayuno.','While you were sleeping, I made breakfast.','mientras: an action in progress'],
+['estudiar','imp',3,'Todos los días ___ juntos cuando íbamos a la universidad.','We used to study together every day when we were at university.','todos los días, íbamos'],
+['hablar','perf',3,'Todavía no ___ con el médico.','We haven’t spoken to the doctor yet.','todavía no','pret'],
+['comer','perf',1,'¿___ alguna vez pulpo a la gallega?','Have you ever eaten Galician-style octopus?','alguna vez','pret'],
+['vivir','perf',0,'___ aquí toda mi vida y no pienso mudarme.','I have lived here all my life and I don’t plan to move.','toda mi vida, still true','pret'],
+['hacer','perf',2,'Esta semana ___ mucho calor.','It has been very hot this week.','esta semana isn’t over','pret'],
+['ver','perf',5,'Mis amigos ya ___ esa serie.','My friends have already seen that series.','ya','pret'],
+['escribir','perf',0,'Hoy ___ tres correos.','I have written three emails today.','hoy','pret'],
+['volver','perf',5,'Los niños aún no ___ del colegio.','The children haven’t come back from school yet.','aún no','pret'],
+['hablar','fut',0,'Mañana ___ con el jefe.','Tomorrow I will speak to the boss.','mañana','pres'],
+['comer','fut',3,'El domingo que viene ___ en un restaurante nuevo.','Next Sunday we will eat in a new restaurant.','el domingo que viene','pres'],
+['vivir','fut',5,'En el futuro, muchas personas ___ más de cien años.','In the future, many people will live for more than a hundred years.','en el futuro'],
+['tener','fut',1,'Algún día ___ tu propia casa.','One day you will have your own house.','algún día'],
+['hacer','fut',2,'Según el pronóstico, mañana ___ mucho frío.','According to the forecast, it will be very cold tomorrow.','pronóstico, mañana','pres'],
+['poder','fut',3,'Si ahorramos, el año que viene ___ viajar.','If we save, we will be able to travel next year.','si + present, then future','pres'],
+['venir','fut',5,'Mis tíos ___ el próximo jueves.','My aunt and uncle will come next Thursday.','el próximo jueves','pres'],
+['decir','fut',0,'Te prometo que no se lo ___ a nadie.','I promise you I won’t tell anyone.','a promise'],
+['ser','fut',2,'Dentro de veinte años, todo ___ diferente.','In twenty years, everything will be different.','dentro de veinte años'],
+['hablar','cond',0,'Si tuviera tiempo, ___ con ella cada día.','If I had time, I would talk to her every day.','si tuviera'],
+['vivir','cond',3,'Si fuéramos ricos, ___ cerca del mar.','If we were rich, we would live near the sea.','si fuéramos'],
+['comer','cond',5,'Si no fueran alérgicos, ___ marisco.','If they weren’t allergic, they would eat seafood.','si no fueran'],
+['poder','cond',1,'¿___ ayudarme un momento, por favor?','Could you help me for a moment, please?','a polite request','pres imp'],
+['hacer','cond',0,'Yo en tu lugar no lo ___.','In your place, I wouldn’t do it.','en tu lugar: imaginary'],
+['decir','cond',2,'Ana prometió que me ___ la verdad.','Ana promised that she would tell me the truth.','the future seen from prometió'],
+['tener','cond',3,'Si viviéramos en el campo, ___ un perro.','If we lived in the country, we would have a dog.','si viviéramos'],
+['hablar','cmd',1,'___ más despacio, por favor. No te entiendo.','Speak more slowly, please. I don’t understand you.','an instruction to a friend (te)'],
+['comer','cmd',2,'Señor López, ___ un poco más, por favor.','Mr López, eat a little more, please.','señor: use usted'],
+['cerrar','cmd',1,'¡___ la puerta, que hace frío!','Close the door, it’s cold!','an instruction to a friend'],
+['venir','cmd',1,'¡___ aquí ahora mismo, Pedro!','Come here right now, Pedro!','an order to Pedro'],
+['hacer','cmd',1,'___ los deberes antes de cenar, hija.','Do your homework before dinner, my girl.','an order to a child'],
+['poner','cmd',1,'___ la mesa, cariño, que ya comemos.','Set the table, darling, we’re about to eat.','an instruction to family'],
+['decir','cmd',1,'___ la verdad, Lucas.','Tell the truth, Lucas.','an order to Lucas'],
+['salir','cmd',1,'¡___ de mi habitación, Pablo!','Get out of my room, Pablo!','an order to Pablo'],
+['vivir','cmd',4,'¡___ el momento, chicos!','Live in the moment, guys!','chicos: vosotros'],
+['hablar','cmd',5,'Señores, ___ con mi abogado.','Gentlemen, speak to my lawyer.','señores: ustedes'],
+['hablar','ncmd',1,'No ___ con la boca llena, hijo.','Don’t talk with your mouth full, son.','no + an order'],
+['comer','ncmd',1,'No ___ tanto chocolate, que te va a doler la tripa.','Don’t eat so much chocolate, you’ll get a tummy ache.','no + an order'],
+['ir','ncmd',1,'No ___ solo por esa calle, Dani.','Don’t go down that street alone, Dani.','no + an order'],
+['ser','ncmd',1,'No ___ tan duro contigo mismo.','Don’t be so hard on yourself.','no + advice'],
+['decir','ncmd',2,'Señora, no ___ eso, por favor.','Madam, don’t say that, please.','señora: usted'],
+['hacer','ncmd',4,'Chicos, no ___ ruido.','Guys, don’t make any noise.','chicos: vosotros'],
+['salir','ncmd',5,'Señores pasajeros, no ___ todavía.','Passengers, do not get off yet.','ustedes'],
+['hablar','subj',1,'Quiero que me ___ en español.','I want you to speak to me in Spanish.','quiero que'],
+['comer','subj',2,'El médico recomienda que Juan ___ menos sal.','The doctor recommends that Juan eat less salt.','recomienda que'],
+['vivir','subj',5,'Espero que ___ felices muchos años.','I hope they live happily for many years.','espero que'],
+['ser','subj',2,'No creo que ___ verdad.','I don’t think it’s true.','no creo que'],
+['ir','subj',3,'Es mejor que ___ en tren.','It’s better for us to go by train.','es mejor que'],
+['tener','subj',1,'¡Ojalá ___ suerte mañana!','I hope you’re lucky tomorrow!','ojalá','isubj'],
+['venir','subj',5,'Cuando ___ mis amigos, cenaremos.','When my friends come, we’ll have dinner.','cuando + future meaning'],
+['hacer','subj',4,'Es importante que ___ los deberes hoy.','It’s important that you all do your homework today.','es importante que'],
+['saber','subj',2,'Busco a alguien que ___ cocinar.','I’m looking for someone who can cook.','someone not yet known'],
+['poder','subj',0,'Te llamaré en cuanto ___.','I’ll call you as soon as I can.','en cuanto + future meaning'],
+['estar','subj',2,'Dudo que la tienda ___ abierta a estas horas.','I doubt the shop is open at this hour.','dudo que'],
+['dormir','subj',3,'Es necesario que ___ más.','We need to sleep more.','es necesario que'],
+['hablar','isubj',2,'Me gustaría que mi hijo ___ más idiomas.','I would like my son to speak more languages.','me gustaría que'],
+['tener','isubj',0,'Si ___ más dinero, viajaría por el mundo.','If I had more money, I would travel the world.','si … viajaría'],
+['ser','isubj',0,'Si yo ___ tú, no lo haría.','If I were you, I wouldn’t do it.','si … haría'],
+['venir','isubj',5,'Quería que mis padres ___ a la fiesta.','I wanted my parents to come to the party.','quería que'],
+['comer','isubj',1,'Tu madre quería que ___ más verdura.','Your mother wanted you to eat more vegetables.','quería que'],
+['poder','isubj',3,'Si ___ elegir, elegiríamos la playa.','If we could choose, we would choose the beach.','si … elegiríamos'],
+['vivir','isubj',4,'Si ___ más cerca, os veríamos más.','If you all lived closer, we would see you more.','si … veríamos'],
+['ir','isubj',2,'El profesor le pidió que ___ a su despacho.','The teacher asked him to go to his office.','pidió que'],
+['empezar','plup',2,'Cuando llegué, la clase ya ___.','When I arrived, the class had already started.','already done before llegué'],
+['comer','plup',3,'No teníamos hambre porque ya ___.','We weren’t hungry because we had already eaten.','ya, before teníamos'],
+['salir','plup',2,'El tren ya ___ cuando llegamos a la estación.','The train had already left when we got to the station.','ya … cuando llegamos'],
+['ver','plup',0,'Nunca ___ la nieve antes de aquel viaje.','I had never seen snow before that trip.','antes de aquel viaje'],
+['decir','plup',5,'Nos enfadamos porque nos ___ una mentira.','We got angry because they had told us a lie.','the lie came before the anger','pret'],
+['hacer','plup',1,'Cuando te llamé, ya ___ la cena.','When I called you, you had already made dinner.','ya, before llamé'],
+['terminar','futperf',0,'Para el viernes que viene ya ___ el informe.','By next Friday I will have finished the report.','para el viernes … ya'],
+['vivir','futperf',3,'El próximo mayo ya ___ aquí diez años.','Next May we will have lived here for ten years.','a total by a future date'],
+['salir','futperf',5,'Mañana a las ocho ya ___ de la oficina.','By eight tomorrow they will have left the office.','mañana … ya'],
+['ver','futperf',4,'Cuando acabe el festival, ___ veinte películas.','When the festival ends, you will all have seen twenty films.','complete by a future moment','fut'],
+['ir','condperf',0,'Si me hubieras avisado, ___ contigo.','If you had told me, I would have gone with you.','si … hubieras avisado','ppsubj'],
+['comer','condperf',3,'Si hubiéramos tenido hambre, ___ más.','If we had been hungry, we would have eaten more.','si hubiéramos tenido','ppsubj'],
+['decir','condperf',5,'Si lo hubieran sabido, nos lo ___.','If they had known, they would have told us.','si lo hubieran sabido','ppsubj'],
+['ser','condperf',2,'Ayer, sin tu ayuda, ___ imposible terminar.','Yesterday, without your help, it would have been impossible to finish.','an imagined past','ppsubj'],
+['llegar','psubj',5,'Espero que ya ___ a casa.','I hope they have got home by now.','espero que + ya'],
+['comer','psubj',1,'Me alegro de que ___ bien hoy.','I’m glad you have eaten well today.','me alegro de que + completed','subj isubj'],
+['ver','psubj',2,'No creo que Pablo ___ el mensaje todavía.','I don’t think Pablo has seen the message yet.','no creo que + todavía'],
+['hacer','psubj',4,'Cuando ___ los deberes, podréis salir.','When you have all done your homework, you can go out.','cuando + finished in the future','subj'],
+['saber','ppsubj',0,'Si lo ___ antes, te habría llamado.','If I had known sooner, I would have called you.','si … habría llamado'],
+['estudiar','ppsubj',1,'Si ___ más, habrías aprobado.','If you had studied more, you would have passed.','si … habrías aprobado'],
+['venir','ppsubj',5,'Ojalá ___ a la boda el año pasado.','I wish they had come to the wedding last year.','ojalá + a past regret'],
+['decir','ppsubj',2,'Me molestó que no me lo ___ antes.','It annoyed me that he hadn’t told me before.','me molestó que … antes','isubj']
+];
+const CONF={pres:['pret','fut','subj'],pret:['imp','pres','plup','fut'],imp:['pret','pres','fut'],perf:['plup','pres','fut','imp'],fut:['cond','imp','pret'],cond:['fut','isubj','pret'],cmd:['pres','pret','imp'],ncmd:['pres','pret','cmd'],subj:['pres','isubj','fut'],isubj:['cond','subj','fut'],plup:['perf','pres','fut'],futperf:['perf','condperf','pret'],condperf:['perf','futperf','plup'],psubj:['perf','ppsubj','futperf'],ppsubj:['condperf','plup','perf']};
+const SETS={'Everyday':['pres','pret','imp','perf','fut'],'Past tenses':['pret','imp','perf','plup'],'Commands':['cmd','ncmd'],'Subjunctive':['subj','isubj','psubj','ppsubj'],'“Would” and “if”':['cond','isubj','condperf','ppsubj'],'Everything':Object.keys(T)};
+const who=q=>(/cmd/.test(q.t)?PC:P)[q.n];
+const item=id=>{const [k,...r]=id.split(':'),x=r.join(':');
+  if(k==='d'){const [v,t,n]=x.split('|');return V[v]&&T[t]?{id,k,v,t,n:+n}:null}
+  const d=D.find(d=>d[3]===x);return d?{id,k,v:d[0],t:d[1],n:d[2],es:d[3],en:d[4],clue:d[5],alt:(d[6]||'').split(' ').filter(Boolean)}:null};
+/* ---------- saved progress ---------- */
+const KEY='verbos1';let B={sel:SETS.Everyday,show:false,st:{},miss:{},seen:{}};
+try{B={...B,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(B))}catch(e){}};
+/* ---------- round ---------- */
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;
+const pool=m=>{
+  if(m==='miss')return Object.keys(B.miss).filter(item);
+  if(m==='drill')return B.sel.flatMap(t=>Object.keys(V).filter(v=>v!=='haber'&&!(/cmd/.test(t)&&/poder|querer|saber/.test(v))).flatMap(v=>[0,1,2,3,4,5].filter(n=>!(t==='cmd'&&v==='ir'&&n===3)&&!(/cmd/.test(t)&&!n)).map(n=>'d:'+[v,t,n].join('|'))));
+  return D.filter(d=>B.sel.includes(d[1])).map(d=>'s:'+d[3])};
+function start(m){
+  const q=shuf(pool(m)).sort((a,b)=>(B.seen[a]||0)-(B.seen[b]||0)).slice(0,10);
+  S={m,q:shuf(q),i:0,res:[],end:false};fresh();draw(true)}
+function fresh(){S.val='';S.h=0;S.tries=0;S.done='';S.msg='';S.o=[];S.pk='';
+  const q=item(S.q[S.i]||'');if(!q||S.m!=='pick')return;
+  const a=conj(q.v,q.t,q.n),bad=[a,...q.alt.map(t=>conj(q.v,t,q.n))],o=[];
+  for(const t of [...CONF[q.t],'cond','perf','imp']){const f=conj(q.v,t,q.n);if(!q.alt.includes(t)&&!bad.includes(f)&&!o.includes(f)&&o.length<3)o.push(f)}
+  S.o=shuf([a,...o])}
+const norm=s=>s.toLowerCase().normalize('NFC').replace(/[¡!¿?.,]/g,'').replace(/\s+/g,' ').trim();
+const flat=s=>s.replace(/[áéíóú]/g,c=>'aeiou'['áéíóú'.indexOf(c)]);
+const ends=(t,f)=>/^(isubj|ppsubj)$/.test(t)?[f,t==='isubj'?f.replace(/r(a|as|amos|ais|an)$/,'s$1').replace(/s(a)(s|mos|is|n)?$/,'se$2'):f.replace(/^hubier(a|as|ais|an) /,(m,x)=>'hubies'+x.replace('a','e')+' ').replace('hubiéramos','hubiésemos')]:[f];
+const good=q=>[q.t,...(q.alt||[])].flatMap(t=>ends(t,conj(q.v,t,q.n)));
+function finish(r){S.done=r;S.res[S.i]=r;const q=item(S.q[S.i]),s=B.st[q.t]||(B.st[q.t]=[0,0]);s[1]++;B.seen[q.id]=(B.seen[q.id]||0)+1;
+  if(r==='ok'){s[0]++;if(B.miss[q.id]&&--B.miss[q.id]<1)delete B.miss[q.id]}else B.miss[q.id]=2;save();side()}
+function check(){
+  const q=item(S.q[S.i]);let a=norm(S.val).replace(/^(yo|tú|él|ella|usted|nosotros|nosotras|vosotros|vosotras|ellos|ellas|ustedes) (?=\S)/,'');
+  if(q.t==='ncmd')a=a.replace(/^no /,'');
+  if(!a){S.msg='Type the verb first, or ask for a hint.';return draw(true)}
+  if(good(q).includes(a)){S.val=a;return finish(S.h||S.tries?'help':'ok'),draw()}
+  S.tries++;
+  let m='';
+  if(good(q).some(g=>flat(g)===flat(a)))m='So close: check the accents.';
+  else{for(const t in T)for(let n=0;n<6&&!m;n++)if((n||!/cmd/.test(t))&&conj(q.v,t,n)===a)m=t===q.t?`Right tense, but that’s the ${P[n]} form. You need ${who(q)}.`:n===q.n?`That’s the ${T[t][0].toLowerCase()}. This needs a different tense.`:`That’s the ${T[t][0].toLowerCase()}, ${P[n]} form.`}
+  if(S.tries>2){S.msg='';finish('no')}else S.msg=(m||'Not quite.')+' Try again.';
+  draw(true)}
+function next(){if(S.i+1>=S.q.length)S.end=true;else{S.i++;fresh()}draw(true)}
+const full=(q,cls)=>{const a=conj(q.v,q.t,q.n),at=q.es.startsWith('___')||/[¡¿]___/.test(q.es);let w=!S.end&&S.done!=='no'&&S.val?S.val:a;if(at)w=w[0].toUpperCase()+w.slice(1);return esc(q.es).replace('___',`<b class="${cls}">${esc(w)}</b>`)};
+function hints(q){const a=conj(q.v,q.t,q.n),t=T[q.t],h=[];
+  if(q.k==='s')h.push(`<strong>In English:</strong> ${esc(q.en)}`,`<strong>${t[0]}</strong> (${t[1]}). Clue: ${esc(q.clue)}`);
+  else h.push(`<strong>${t[0]}:</strong> ${t[2]}. With <i>hablar</i> it’s <i lang="es">${conj('hablar',q.t,q.n)}</i>.`);
+  if(S.m!=='pick')h.push(`It starts with <strong lang="es">${a.slice(0,Math.max(2,Math.ceil(a.length/2)))}…</strong>`);return h}
+let voice=null;const vs=()=>{try{voice=speechSynthesis.getVoices().find(v=>/^es/i.test(v.lang))||null}catch(e){}};
+vs();try{speechSynthesis.addEventListener('voiceschanged',()=>{vs();S&&draw()})}catch(e){}
+function draw(focus){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.m));
+  const q=item(S.q[S.i]||'');$('play').hidden=S.end||!q;$('end').hidden=!S.end&&!!q;
+  if(!q){$('end').innerHTML='<h2>No mistakes to review</h2><p>Anything you miss, or need a hint for, waits here until you get it right twice.</p><div class="row"><button class="main" data-a="fill">Complete sentences</button></div>';return}
+  if(S.end)return summary();
+  $('count').textContent=`Question ${S.i+1} of ${S.q.length}`;
+  $('dots').innerHTML=S.q.map((_,i)=>`<i class="${S.res[i]||''} ${i===S.i?'now':''}"></i>`).join('');
+  const pick=S.m==='pick',box='<input id="in" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Missing verb">';
+  if(q.k==='s')$('ask').innerHTML=S.done?full(q,S.done==='no'?'no':''):esc(q.es).replace('___',pick?'<b>______</b>':box);
+  else $('ask').innerHTML=(q.t==='ncmd'?'no ':'')+(S.done?`<b class="${S.done==='no'?'no':''}">${esc(S.done==='no'?conj(q.v,q.t,q.n):S.val)}</b>`:box);
+  const sh=q.k==='d'||B.show;
+  $('cue').innerHTML=`<strong lang="es">${q.v}</strong> (${V[q.v].v}), <strong lang="es">${who(q)}</strong>${sh?`, ${T[q.t][0].toLowerCase()}`:''}`;
+  $('opts').innerHTML=pick&&q.k==='s'?S.o.map(o=>`<button lang="es" data-o="${o}" ${S.done?'disabled':''} class="${S.done?(o===conj(q.v,q.t,q.n)?'ok':o===S.pk?'no':''):''}">${o}</button>`).join(''):'';
+  $('keys').hidden=pick||!!S.done;
+  const H=hints(q);$('hints').innerHTML=S.done?'':H.slice(0,S.h).map(x=>`<li>${x}</li>`).join('');
+  $('hint').hidden=$('show').hidden=!!S.done;$('hint').disabled=S.h>=H.length;$('hint').textContent=S.h?(S.h>=H.length?'No more hints':'Another hint'):'Hint';
+  $('go').hidden=pick&&!S.done;$('go').textContent=S.done?(S.i+1<S.q.length?'Next':'See results'):'Check';
+  $('say').hidden=!(S.done&&voice);
+  const main=conj(q.v,q.t,q.n);
+  $('fb').innerHTML=S.done?`<p class="h ${S.done==='no'?'r':'g'}">${S.done==='ok'?'Correct':S.done==='help'?'Correct, with some help':'The answer is <span lang="es">'+main+'</span>'}</p>${q.k==='s'?`<p class="en">${esc(q.en)}</p><p><strong>${T[q.t][0]}</strong>: ${T[q.t][2]}. Clue: ${esc(q.clue)}.</p>`:`<p>${T[q.t][0]}: ${T[q.t][2]}.</p>`}${S.done!=='no'&&S.val&&S.val!==main?`<p>Your answer works too. The one we were after is <strong lang="es">${main}</strong>.</p>`:q.alt?.length?`<p>Also possible: <strong lang="es">${q.alt.map(t=>conj(q.v,t,q.n)).join(', ')}</strong>.</p>`:''}`:S.msg?`<p class="r"><strong>${esc(S.msg)}</strong></p>`:'';
+  const inp=$('in');if(inp){inp.value=S.val;inp.oninput=()=>{S.val=inp.value};if(focus&&S.live)inp.focus({preventScroll:true})}
+  else if(S.done&&S.live)$('go').focus({preventScroll:true})}
+function summary(){const n=S.res.filter(r=>r==='ok').length,bad=S.q.filter((_,i)=>S.res[i]!=='ok').map(item);
+  $('end').innerHTML=`<h2>${n} of ${S.q.length} right first time</h2>${bad.length?'<p>These are saved in My mistakes:</p><ul>'+bad.map(q=>`<li><strong lang="es">${q.k==='s'?full({...q},''):q.v+', '+who(q)+': '+conj(q.v,q.t,q.n)}</strong><span>${q.k==='s'?esc(q.en)+' ':''}${T[q.t][0]}.</span></li>`).join('')+'</ul>':'<p>No mistakes this round.</p>'}<div class="row"><button class="main" data-a="${S.m}">${S.m==='miss'?'Review again':'Another ten'}</button>${bad.length&&S.m!=='miss'?'<button data-a="miss">Review my mistakes</button>':''}</div>`}
+function side(){const m=Object.keys(B.miss).filter(item).length;$('mc').textContent=m?`(${m})`:'';
+  $('sets').innerHTML=Object.keys(SETS).map(k=>`<button data-s="${esc(k)}" aria-pressed="${SETS[k].length===B.sel.length&&SETS[k].every(t=>B.sel.includes(t))}">${k}</button>`).join('');
+  $('chips').innerHTML=Object.keys(T).map(t=>{const s=B.st[t],p=s?Math.round(100*s[0]/s[1]):0;return `<label><input type="checkbox" id="t-${t}" value="${t}" ${B.sel.includes(t)?'checked':''}><span><strong>${T[t][0]}</strong><small>${T[t][1]}</small></span><span class="pc">${s?`${s[0]} of ${s[1]}`:'Not tried'}<span class="bar" style="display:block"><i style="width:${p}%"></i></span></span></label>`}).join('');
+  $('tense').checked=B.show}
+/* ---------- events ---------- */
+$('keys').innerHTML=[...'áéíóúñ'].map(c=>`<button type="button" lang="es">${c}</button>`).join('');
+$('keys').onpointerdown=e=>e.preventDefault();
+$('keys').onclick=e=>{const c=e.target.closest('button'),i=$('in');if(!c||!i)return;i.setRangeText(c.textContent,i.selectionStart,i.selectionEnd,'end');S.val=i.value;i.focus()};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){start(b.dataset.m);S.live=1;draw(true)}};
+$('end').onclick=e=>{const b=e.target.closest('[data-a]');if(b){start(b.dataset.a);S.live=1;draw(true)}};
+$('go').onclick=()=>{S.live=1;S.done?next():check()};
+$('ask').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!S.done){e.preventDefault();S.live=1;check()}};
+$('hint').onclick=()=>{S.live=1;S.h++;S.msg='';draw(true)};
+$('show').onclick=()=>{S.live=1;S.val='';finish('no');draw()};
+$('opts').onclick=e=>{const b=e.target.closest('button');if(!b||S.done)return;S.live=1;S.pk=b.dataset.o;const q=item(S.q[S.i]),r=S.pk===conj(q.v,q.t,q.n);finish(r?(S.h?'help':'ok'):'no');draw()};
+$('say').onclick=()=>{const q=item(S.q[S.i]);try{const u=new SpeechSynthesisUtterance(q.k==='s'?q.es.replace('___',conj(q.v,q.t,q.n)):conj(q.v,q.t,q.n));u.voice=voice;u.lang=voice.lang;u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}};
+const resel=()=>{save();side();if(S.m!=='miss')start(S.m)};
+$('sets').onclick=e=>{const b=e.target.closest('button');if(b){B.sel=[...SETS[b.dataset.s]];resel()}};
+$('chips').onchange=e=>{const t=e.target.value,s=e.target.checked?[...B.sel,t]:B.sel.filter(x=>x!==t);if(!s.length){e.target.checked=true;return}B.sel=s;resel();$('t-'+t).focus()};
+$('tense').onchange=e=>{B.show=e.target.checked;save();draw()};
+let sure=0;$('wipe').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{sure=0;e.target.textContent='Reset my progress'},4000);return}sure=0;e.target.textContent='Reset my progress';B.st={};B.miss={};B.seen={};save();side();if(S.m==='miss')start('miss')};
+const boot0=d=>{side();if(d&&Array.isArray(d.q)&&d.q.every(item)){S=d;draw()}else start('fill')};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);
+if(hot?.ready)hot.ready(boot0);else boot0(hot?.data);
+}
+</script>
+</body>
+</html>
